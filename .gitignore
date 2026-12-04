@@ -2,3 +2,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 faultforge-report.json
+faultforge-report.html
+direct-results.xml

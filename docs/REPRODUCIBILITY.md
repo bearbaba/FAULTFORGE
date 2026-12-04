@@ -1,0 +1,3 @@
+# Reproduce
+
+Python 3.12. `python -m unittest discover -s tests -p 'test_*.py' -v`; `python -m faultforge.runner --out faultforge-report.json`; `python -m faultforge.html_report faultforge-report.json`. Files are never overwritten. Report seed defaults to 20261204. CI uses Windows/Linux and uploads reports. `pip install genlayer-test==0.29.2`; `python -m pytest tests/direct/ -v --junitxml=direct-results.xml`. GenVM SDK is explicitly pinned to v0.2.16 in fixtures because the previous package's default archive name does not exist for v0.3.0-rc7. SDK download is required on cold cache. Direct Mode is in-process with mock responses, not a GenVM runtime or live consensus. No wallet or paid inference needed.

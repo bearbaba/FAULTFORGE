@@ -16,10 +16,13 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_*.py' -v
       - run: python -m faultforge.runner --out faultforge-report.json
       - run: python -c "import json; from faultforge.verify import verify_report; assert verify_report(json.load(open('faultforge-report.json')))"
+      - run: python -m faultforge.html_report faultforge-report.json
       - uses: actions/upload-artifact@v4
         with:
           name: local-report-${{ matrix.os }}
-          path: faultforge-report.json
+          path: |
+            faultforge-report.json
+            faultforge-report.html
   direct:
     runs-on: ubuntu-latest
     timeout-minutes: 8
