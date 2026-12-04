@@ -6,6 +6,7 @@ from pathlib import Path
 from .corpus import cases,baseline
 from .oracle import expected
 from .target import Gate
+from .quorum import campaign
 
 MUTANTS=("authorization","replay","duplicate_key","scope","citation","fail_open","commitment")
 
@@ -38,7 +39,7 @@ def report(seed=20261204):
     for name in MUTANTS:
         failures=[x["id"] for x in run(name,seed) if not x["pass"]]
         mutations.append({"mutant":name,"detected":bool(failures),"failed_invariants":failures})
-    payload={"schema":1,"mode":"LOCAL_SYNTHETIC_REFERENCE_TARGET","seed":seed,"cases":base,"mutations":mutations,
+    payload={"schema":2,"quorum_model":campaign(),"mode":"LOCAL_SYNTHETIC_REFERENCE_TARGET","seed":seed,"cases":base,"mutations":mutations,
              "summary":{"checks":len(base),"passed":sum(x["pass"] for x in base),"mutants":len(mutations),"detected":sum(x["detected"] for x in mutations)}}
     digest=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()).hexdigest()
     return {"payload":payload,"sha256":digest}
@@ -48,5 +49,7 @@ def main():
     r=report(a.seed);s=r["payload"]["summary"]
     with Path(a.out).open("x",encoding="utf8") as f:json.dump(r,f,indent=2)
     print(json.dumps(s))
-    return 0 if s["checks"]==s["passed"] and s["mutants"]==s["detected"] else 1
+    q=r["payload"]["quorum_model"]
+    print(json.dumps({"quorum_checks":q["checks"],"quorum_passed":q["passed"],"sha256":r["sha256"]}))
+    return 0 if s["checks"]==s["passed"] and s["mutants"]==s["detected"] and q["checks"]==q["passed"] else 1
 if __name__=="__main__":raise SystemExit(main())
