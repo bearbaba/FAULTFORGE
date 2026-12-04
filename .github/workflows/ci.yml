@@ -29,7 +29,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install genlayer-test==0.29.2
-      - run: python -m pytest tests/direct/test_fixture.py -v --junitxml=direct-results.xml
+      - run: python -m pytest tests/direct/ -v --junitxml=direct-results.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

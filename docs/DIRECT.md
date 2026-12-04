@@ -1,0 +1,5 @@
+# Direct Mode decision boundary
+
+The official testing framework can inject controlled LLM responses and replay a captured validator callback using `run_validator()`. The new fixture compares finite normalized labels, not raw LLM wording. Tests cover equivalent valid outputs, opposing labels and invalid citation or JSON responses. Mock responses are preselected; no claim about real model resistance or live consensus follows. Strict equality on normalized labels is an intentional toy policy, not a general recommendation for nondeterministic LLM outputs.
+
+Official references: https://docs.genlayer.com/developers/intelligent-contracts/testing ; https://docs.genlayer.com/api-references/genlayer-test/direct ; https://docs.genlayer.com/developers/intelligent-contracts/features/calling-llms . Direct job uses genlayer-test 0.29.2 and explicitly pinned SDK v0.2.16.
