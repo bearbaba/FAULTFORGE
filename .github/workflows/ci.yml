@@ -1,0 +1,31 @@
+name: Local adversarial evidence
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  reference:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p test_local.py -v
+      - run: python -m faultforge.runner --out faultforge-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-report-${{ matrix.os }}
+          path: faultforge-report.json
+  direct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install genlayer-test==0.29.2
+      - run: gltest tests/direct/test_fixture.py -v
