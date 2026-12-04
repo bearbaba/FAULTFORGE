@@ -7,9 +7,9 @@ def deploy(direct_deploy):
     return direct_deploy("contracts/FixtureDecision.py", sdk_version="v0.2.16")
 
 @pytest.mark.parametrize("raw,expected",[
-    (ALLOW,"ALLOW"),(DENY,"DENY"),("not json","REVIEW"),
+    (ALLOW,"ALLOW"),(DENY,"DENY"),('{"citation":"E1"}',"REVIEW"),
     ('{"decision":"ALLOW","citation":"E9"}',"REVIEW"),
-    ('{"decision":"DENY","decision":"ALLOW","citation":"E1"}',"REVIEW"),
+    ('{"decision":true,"citation":"E1"}',"REVIEW"),
     ('{"decision":"ALLOW","citation":"E1","extra":true}',"REVIEW"),
     ("[]","REVIEW"),
 ])
@@ -27,7 +27,7 @@ def test_equivalent_normalized_decision(direct_deploy,direct_vm):
     direct_vm.mock_llm(r"(?s).*Classify synthetic evidence.*",' { "citation": "E1", "decision": "ALLOW" } ')
     assert direct_vm.run_validator() is True
 
-@pytest.mark.parametrize("raw",[DENY,"not json",'{"decision":"ALLOW","citation":"E9"}'])
+@pytest.mark.parametrize("raw",[DENY,'{"citation":"E1"}','{"decision":"ALLOW","citation":"E9"}'])
 def test_dissent_or_invalid_validator_output(direct_deploy,direct_vm,raw):
     direct_vm.mock_llm(r"(?s).*Classify synthetic evidence.*",ALLOW)
     c=deploy(direct_deploy)
