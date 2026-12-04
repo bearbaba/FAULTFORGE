@@ -1,0 +1,3 @@
+# Independent contribution
+
+FAULTFORGE is a reusable adversarial testing methodology and regression evidence harness, distinct from CLARKEGUARD's operator preflight and previously rewarded Builder contracts. The local reference target and its seven intentional mutants exist only to test sensitivity of the independent oracle and invariant runner. The separate GenLayer Direct Mode fixture exercises a minimal commitment state machine using official pytest fixtures; it is not submitted as a standalone Builder contract. No upstream bug, real AI resistance, live consensus or network attack is claimed. Mission eligibility and accepted test environments remain subject to the team response to Issue #97.
