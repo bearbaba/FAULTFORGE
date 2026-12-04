@@ -26,8 +26,15 @@ class FixtureDecision(gl.Contract):
                 return "REVIEW"
             return data["decision"]
 
-        # Compare finite normalized classifications in this toy policy, not raw text.
-        self.verdict = gl.eq_principle.strict_eq(classify)
+        # A custom validator compares finite labels, not raw model wording.
+        # The fixture intentionally does not certify the factual model output.
+        def validate(leader_result):
+            if not isinstance(leader_result, gl.vm.Return):
+                return False
+            candidate = leader_result.calldata
+            return type(candidate) is str and candidate in ("ALLOW", "DENY", "REVIEW") and classify() == candidate
+
+        self.verdict = gl.vm.run_nondet_unsafe(classify, validate)
 
     @gl.public.view
     def status(self) -> str:
