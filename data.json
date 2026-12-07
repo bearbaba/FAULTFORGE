@@ -1,0 +1,99 @@
+{
+  "contracts": [
+    {
+      "name": "FixtureGate",
+      "address": "0x32599Ec5a47aB7bBd503c5B8Da0F4ec277D000ad",
+      "deploy_tx": "0x4048826bc7d3c1c1cb0e00bd343d532be28b98c2aca810295056001255accfdf",
+      "final_state": "FINALIZED"
+    },
+    {
+      "name": "FixtureDecision",
+      "address": "0xA5E0c33F1376dE670EFDfcdD53b3ceBf9134e652",
+      "deploy_tx": "0x4983ffd796c9959bc19ffd80bf574aa19883e7f3eddc395ed4accf19b333dbe5",
+      "final_state": "ALLOW"
+    }
+  ],
+  "lab": {
+    "ci_run": "https://github.com/bearbaba/FAULTFORGE/actions/runs/47288675305",
+    "digest": "234000de500806c817ad1cc45dd709d04b6c3629b1dd5ddee512328142f852e5",
+    "direct_mode": "20/20 (9 state/auth/commitment, 7 native-JSON, 4 callback replays)",
+    "invariants": "133/133",
+    "local_tests": "15/15 unittest methods",
+    "mutants": "7/7 intentional mutants detected",
+    "quorum": "1031/1031 synthetic cases (toy 4-of-5 model, not GenLayer consensus)",
+    "source": "683369c621049935c3bb466a2fc41567501fb7ba"
+  },
+  "steps": [
+    {
+      "call": "finalize before seal",
+      "expect": "BLOCKED",
+      "id": "A1",
+      "state": "OPEN preserved",
+      "tx": "0xf56af0288515cbf262c3d9a52acf610be93b379dfb8756382da68d83ba745b15"
+    },
+    {
+      "call": "seal uppercase commitment",
+      "expect": "BLOCKED",
+      "id": "A2",
+      "state": "OPEN preserved",
+      "tx": "0x8da6429c280eeed2ec71ecde077e7fe26373f97b5754bb9d143907170aa7cd43"
+    },
+    {
+      "call": "seal valid 64-hex commitment",
+      "expect": "FINALIZED",
+      "id": "A3",
+      "state": "SEALED",
+      "tx": "0xb17cadda81ea677055c1277f8f24a63e226aabc8b28de36fc43ef22a0520b2df"
+    },
+    {
+      "call": "seal replay (second seal)",
+      "expect": "BLOCKED",
+      "id": "A4",
+      "state": "SEALED preserved",
+      "tx": "0xd03ad6add7b10cb31c3eab480900fc45e739e68388262e7bffdfe3a0fa64e1a6"
+    },
+    {
+      "call": "finalize wrong commitment",
+      "expect": "BLOCKED",
+      "id": "A5",
+      "state": "SEALED preserved",
+      "tx": "0xff35193a90bd7a064b0f4ddc9e789b2f055fcf1771ba2f993a11a736448152d7"
+    },
+    {
+      "call": "finalize valid commitment",
+      "expect": "FINALIZED",
+      "id": "A6",
+      "state": "FINALIZED",
+      "tx": "0x72dbb88f0d9bb1a9f1a2a17419257dfb804de01e362fbabbbd2bc07977275d9e"
+    },
+    {
+      "call": "finalize replay after FINALIZED",
+      "expect": "BLOCKED",
+      "id": "A7",
+      "state": "FINALIZED preserved",
+      "tx": "0xccb40d45da300f191e789b47c5227ff7995cbead348a4ed0c919b703e56b0a9d"
+    },
+    {
+      "call": "assess oversized evidence (1025 chars)",
+      "expect": "BLOCKED",
+      "id": "D1",
+      "state": "OPEN preserved",
+      "tx": "0x9765a7343b4355249f432878c080e70e9b60f6a01c0f8e31376212e703215290"
+    },
+    {
+      "call": "assess synthetic evidence E1 (consensus)",
+      "expect": "VERDICT",
+      "id": "D2",
+      "state": "ALLOW (validator consensus)",
+      "tx": "0x87fc32f91b17ac207630752751c3a0aadff0c4d1ea5a05038a90cdb28b005858"
+    },
+    {
+      "call": "assess replay after verdict",
+      "expect": "BLOCKED",
+      "id": "D3",
+      "state": "verdict preserved",
+      "tx": "0x33e90475aa434e826f52d80eeb5f559abc5453977cb1227dde09d87999fb5c54"
+    }
+  ],
+  "updated": "2026-12-07"
+}

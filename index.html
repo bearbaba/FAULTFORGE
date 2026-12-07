@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAULTFORGE — Adversarial Regression Lab for GenLayer</title>
+<meta name="description" content="Adversarial regression lab that forges faults against GenLayer contracts and proves every guard holds on-chain.">
+<style>
+:root{--bg:#0b1220;--card:#111c30;--line:#24365a;--txt:#f1f5f9;--mut:#94a3b8;--acc:#38bdf8;--org:#f97316;--grn:#22c55e;--red:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 56px}
+.hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.hero img{width:132px;height:132px;border-radius:18px;border:1px solid var(--line)}
+h1{margin:0;font-size:2rem;letter-spacing:.02em}.sub{color:var(--acc);margin:4px 0 8px;font-weight:600}
+.lede{color:#cbd5e1;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card b{font-size:1.5rem;display:block}.card span{color:var(--mut);font-size:.9rem}
+h2{margin:30px 0 10px;font-size:1.25rem}table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:.93rem;vertical-align:top}
+th{background:#0f1a2e;color:#cbd5e1}.ok{color:var(--grn);font-weight:700}.blk{color:var(--red);font-weight:700}.ver{color:var(--org);font-weight:700}
+a{color:var(--acc);word-break:break-all}code{background:#0f1a2e;padding:2px 6px;border-radius:6px;font-size:.88em;word-break:break-all}
+pre{background:#0f1a2e;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto}
+.note{border-left:4px solid var(--org);background:#1a1409;padding:12px 14px;border-radius:0 12px 12px 0;color:#fde68a}
+footer{color:var(--mut);font-size:.88rem;margin-top:34px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="logo.png" alt="FAULTFORGE logo">
+    <div>
+      <h1>FAULTFORGE</h1>
+      <p class="sub">Adversarial Regression Lab for GenLayer Intelligent Contracts</p>
+      <p class="lede">Forge malformed decisions, out-of-scope evidence, replays and broken state transitions — then prove every guard holds, locally by replay-verified reports and live on Studionet.</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><b>15/15</b><span>local unittest methods</span></div>
+    <div class="card"><b>133/133</b><span>reference invariant checks</span></div>
+    <div class="card"><b>7/7</b><span>intentional mutants detected</span></div>
+    <div class="card"><b>20/20</b><span>official Direct Mode tests</span></div>
+    <div class="card"><b>1031/1031</b><span>synthetic quorum cases (toy model)</span></div>
+  </div>
+
+  <h2>Live on Studionet</h2>
+  <div id="contracts">Loading contract data…</div>
+
+  <h2>Adversarial demo — valid flows finalize, attacks preserve state</h2>
+  <table>
+    <thead><tr><th>Step</th><th>Call</th><th>Expected</th><th>State proof</th><th>Transaction</th></tr></thead>
+    <tbody id="steps"><tr><td colspan="5">Loading…</td></tr></tbody>
+  </table>
+
+  <h2>Reproduce the lab</h2>
+  <pre>python -m unittest discover -s tests -p 'test_*.py' -v
+python -m faultforge.runner --out faultforge-report.json
+python -m faultforge.html_report faultforge-report.json</pre>
+  <p>Pinned v1.0 source <code>683369c621049935c3bb466a2fc41567501fb7ba</code> · Report digest <code>234000de500806c817ad1cc45dd709d04b6c3629b1dd5ddee512328142f852e5</code> · CI <a href="https://github.com/bearbaba/FAULTFORGE/actions/runs/47288675305">run 47288675305</a> · Repo <a href="https://github.com/bearbaba/FAULTFORGE">github.com/bearbaba/FAULTFORGE</a></p>
+
+  <h2>How it works</h2>
+  <p><strong>Corpus → oracle → target → mutants → replay.</strong> A fixed corpus with seeded mutations feeds an independent expectation oracle and an isolated reference target. Seven deliberately defective variants must be caught. Reports render only after digest verification and full deterministic replay, so rehashed tampering is detected. On-chain, <strong>FixtureGate</strong> enforces OPEN → SEALED → FINALIZED with owner-only 64-hex commitments, while <strong>FixtureDecision</strong> lets validators re-derive a finite ALLOW / DENY / REVIEW label with citation E1 and agree only on that label.</p>
+
+  <p class="note">Honest scope: Studionet testnet fixtures with synthetic evidence. The 4-of-5 quorum enumeration is a toy policy model, not GenLayer consensus. Direct Mode uses controlled mock outputs. No upstream vulnerability is claimed. Not audited; never use with real funds.</p>
+
+  <footer>FAULTFORGE v1.0 · GenLayer Builder Project · Updated: <span id="updated">—</span></footer>
+</div>
+<script>
+function txCell(tx){
+  if(!tx||tx==="PENDING"||tx==="PENDING_DEPLOY") return "Pending deploy";
+  return '<a href="https://explorer-studio.genlayer.com/tx/'+tx+'">'+tx+'</a>';
+}
+function addrCell(a){
+  if(!a||a==="PENDING_DEPLOY") return "Pending deploy";
+  return '<a href="https://explorer-studio.genlayer.com/address/'+a+'">'+a+'</a>';
+}
+fetch("data.json").then(r=>r.json()).then(d=>{
+  document.getElementById("updated").textContent=d.updated;
+  document.getElementById("contracts").innerHTML=d.contracts.map(c=>
+    '<div class="card" style="margin-bottom:12px"><b style="font-size:1.1rem">'+c.name+'</b>'+
+    '<div>Address: '+addrCell(c.address)+'</div>'+
+    '<div>Deploy tx: '+txCell(c.deploy_tx)+'</div>'+
+    '<div>Final state (read_contract): <code>'+c.final_state+'</code></div></div>'
+  ).join("");
+  document.getElementById("steps").innerHTML=d.steps.map(s=>{
+    const cls=s.expect==="BLOCKED"?"blk":(s.expect==="VERDICT"?"ver":"ok");
+    return "<tr><td><code>"+s.id+"</code></td><td>"+s.call+"</td><td class='"+cls+"'>"+s.expect+"</td><td>"+s.state+"</td><td>"+txCell(s.tx)+"</td></tr>";
+  }).join("");
+}).catch(()=>{document.getElementById("steps").innerHTML="<tr><td colspan='5'>data.json unavailable</td></tr>";});
+</script>
+</body>
+</html>
