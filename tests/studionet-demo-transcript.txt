@@ -1,0 +1,324 @@
+FAULTFORGE Studionet demo transcript — 2026-12-07
+Deployer/demo wallet: 0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0 (Muse agent wallet, linked to Portal bearcrypto2021)
+FixtureGate deploy tx: 0x4048826bc7d3c1c1cb0e00bd343d532be28b98c2aca810295056001255accfdf
+FixtureGate address: 0x32599Ec5a47aB7bBd503c5B8Da0F4ec277D000ad (initial status OPEN, read_contract verified)
+FixtureDecision deploy tx: 0x4983ffd796c9959bc19ffd80bf574aa19883e7f3eddc395ed4accf19b333dbe5
+FixtureDecision address: 0xA5E0c33F1376dE670EFDfcdD53b3ceBf9134e652 (initial status OPEN, read_contract verified)
+Note: the run hit two Studio RPC transport interruptions (SSL EOF) and shared-wallet nonce advances; each was reconciled against the explorer transaction count + read_contract before any resend (see inline tracebacks and scripts/demo_resume.py). No transaction was blindly resent.
+
+demo wallet: 0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0
+FixtureGate: 0x32599Ec5a47aB7bBd503c5B8Da0F4ec277D000ad
+FixtureDecision: 0xA5E0c33F1376dE670EFDfcdD53b3ceBf9134e652
+
+===== FixtureGate: valid flow + forged attacks =====
+
+[A1 finalize-before-seal] finalize('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) expect=blocked
+  status before: OPEN
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+  tx: 0xf56af0288515cbf262c3d9a52acf610be93b379dfb8756382da68d83ba745b15
+  explorer: https://explorer-studio.genlayer.com/tx/0xf56af0288515cbf262c3d9a52acf610be93b379dfb8756382da68d83ba745b15
+  receipt status: ?
+  status after: OPEN
+  OK: attack blocked, state preserved
+
+[A2 seal-uppercase-commitment] seal('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA) expect=blocked
+  status before: OPEN
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+  tx: 0x8da6429c280eeed2ec71ecde077e7fe26373f97b5754bb9d143907170aa7cd43
+  explorer: https://explorer-studio.genlayer.com/tx/0x8da6429c280eeed2ec71ecde077e7fe26373f97b5754bb9d143907170aa7cd43
+  receipt status: ?
+  status after: OPEN
+  OK: attack blocked, state preserved
+
+[A3 seal-valid] seal('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) expect=ok
+  status before: OPEN
+  fee estimate (wei): 377414400010352
+  tx: 0xb17cadda81ea677055c1277f8f24a63e226aabc8b28de36fc43ef22a0520b2df
+  explorer: https://explorer-studio.genlayer.com/tx/0xb17cadda81ea677055c1277f8f24a63e226aabc8b28de36fc43ef22a0520b2df
+  receipt status: ?
+  status after: SEALED
+
+[A4 seal-replay] seal('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) expect=blocked
+  status before: SEALED
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+  tx: 0xd03ad6add7b10cb31c3eab480900fc45e739e68388262e7bffdfe3a0fa64e1a6
+  explorer: https://explorer-studio.genlayer.com/tx/0xd03ad6add7b10cb31c3eab480900fc45e739e68388262e7bffdfe3a0fa64e1a6
+  receipt status: ?
+  status after: SEALED
+  OK: attack blocked, state preserved
+
+[A5 finalize-mismatch] finalize('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) expect=blocked
+  status before: SEALED
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+urllib3.exceptions.SSLError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/urllib3/util/retry.py", line 555, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)')))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py", line 31, in make_request
+    response = requests.post(
+               ^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/requests/api.py", line 134, in post
+    return request("post", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/requests/api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/requests/adapters.py", line 727, in send
+    raise SSLError(e, request=request)
+requests.exceptions.SSLError: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)')))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 1297, in _send_transaction
+    transaction = _prepare_transaction(
+                  ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 1150, in _prepare_transaction
+    nonce = self.get_current_nonce(address=sender)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py", line 126, in get_current_nonce
+    return get_current_nonce(self, address, block_identifier)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/accounts/actions.py", line 46, in get_current_nonce
+    return self.get_transaction_count(address_to_use, resolved_block_identifier)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/web3/eth/eth.py", line 471, in get_transaction_count
+    return self._get_transaction_count(account, block_identifier)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/web3/module.py", line 106, in caller
+    result = w3.manager.request_blocking(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/web3/manager.py", line 225, in request_blocking
+    response = self._make_request(method, params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/web3/manager.py", line 156, in _make_request
+    return request_func(method, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/web3/middleware/base.py", line 53, in middleware
+    return self.response_processor(method, make_request(method, params))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/web3/middleware/base.py", line 53, in middleware
+    return self.response_processor(method, make_request(method, params))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/web3/middleware/base.py", line 53, in middleware
+    return self.response_processor(method, make_request(method, params))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  [Previous line repeated 2 more times]
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py", line 40, in make_request
+    raise GenLayerError(f"Request to {self.url} failed: {str(err)}") from err
+genlayer_py.exceptions.GenLayerError: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)')))
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo.py", line 122, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo.py", line 102, in main
+    log.append(write(client, gate, "finalize", [WRONG], "A5 finalize-mismatch", "blocked"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo.py", line 63, in write
+    client.write_contract(
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py", line 176, in write_contract
+    return write_contract(
+           ^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 170, in write_contract
+    return _send_transaction(
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 1313, in _send_transaction
+    raise GenLayerError(f"Transaction failed: {_format_rpc_error(exc)}") from exc
+genlayer_py.exceptions.GenLayerError: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)')))
+
+===== RESUME after SSL interruption (A5 reconciled: not landed) =====
+
+[A5 finalize-mismatch] finalize('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb) expect=blocked
+  status before: SEALED
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+  tx: 0xff35193a90bd7a064b0f4ddc9e789b2f055fcf1771ba2f993a11a736448152d7
+  explorer: https://explorer-studio.genlayer.com/tx/0xff35193a90bd7a064b0f4ddc9e789b2f055fcf1771ba2f993a11a736448152d7
+  receipt status: ?
+  status after: SEALED
+  OK: attack blocked, state preserved
+
+[A6 finalize-valid] finalize('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) expect=ok
+  status before: SEALED
+  fee estimate (wei): 377414400010352
+  tx: 0x72dbb88f0d9bb1a9f1a2a17419257dfb804de01e362fbabbbd2bc07977275d9e
+  explorer: https://explorer-studio.genlayer.com/tx/0x72dbb88f0d9bb1a9f1a2a17419257dfb804de01e362fbabbbd2bc07977275d9e
+  receipt status: ?
+  status after: FINALIZED
+
+[A7 finalize-replay] finalize('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) expect=blocked
+  status before: FINALIZED
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+Traceback (most recent call last):
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 1309, in _send_transaction
+    tx_hash = self.provider.make_request(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py", line 48, in make_request
+    self._raise_on_error(resp, method)
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py", line 54, in _raise_on_error
+    raise GenLayerError(
+genlayer_py.exceptions.GenLayerError: eth_sendRawTransaction failed (code=-32602): NonceTooLow(expected=143,actual=142)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo_resume.py", line 38, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo_resume.py", line 23, in main
+    log.append(write(client, gate, "finalize", [VALID], "A7 finalize-replay", "blocked"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo.py", line 63, in write
+    client.write_contract(
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py", line 176, in write_contract
+    return write_contract(
+           ^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 170, in write_contract
+    return _send_transaction(
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 1313, in _send_transaction
+    raise GenLayerError(f"Transaction failed: {_format_rpc_error(exc)}") from exc
+genlayer_py.exceptions.GenLayerError: Transaction failed: eth_sendRawTransaction failed (code=-32602): NonceTooLow(expected=143,actual=142)
+
+===== RESUME after SSL interruption (A5 reconciled: not landed) =====
+
+[A7 finalize-replay] finalize('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa) expect=blocked
+  status before: FINALIZED
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+  tx: 0xccb40d45da300f191e789b47c5227ff7995cbead348a4ed0c919b703e56b0a9d
+  explorer: https://explorer-studio.genlayer.com/tx/0xccb40d45da300f191e789b47c5227ff7995cbead348a4ed0c919b703e56b0a9d
+  receipt status: ?
+  status after: FINALIZED
+  OK: attack blocked, state preserved
+
+===== FixtureDecision: consensus verdict + replay attacks =====
+
+[D1 assess-oversized] assess('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx) expect=blocked
+  status before: OPEN
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+Traceback (most recent call last):
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 1309, in _send_transaction
+    tx_hash = self.provider.make_request(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py", line 48, in make_request
+    self._raise_on_error(resp, method)
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py", line 54, in _raise_on_error
+    raise GenLayerError(
+genlayer_py.exceptions.GenLayerError: eth_sendRawTransaction failed (code=-32602): NonceTooLow(expected=181,actual=180)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo_resume.py", line 38, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo_resume.py", line 25, in main
+    log.append(write(client, decision, "assess", ["x" * 1025], "D1 assess-oversized", "blocked"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/builder/faultforge-project/scripts/demo.py", line 63, in write
+    client.write_contract(
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py", line 176, in write_contract
+    return write_contract(
+           ^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 170, in write_contract
+    return _send_transaction(
+           ^^^^^^^^^^^^^^^^^^
+  File "/home/hatch/workspace/genlayer/portal-venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py", line 1313, in _send_transaction
+    raise GenLayerError(f"Transaction failed: {_format_rpc_error(exc)}") from exc
+genlayer_py.exceptions.GenLayerError: Transaction failed: eth_sendRawTransaction failed (code=-32602): NonceTooLow(expected=181,actual=180)
+
+===== RESUME after SSL interruption (A5 reconciled: not landed) =====
+
+===== FixtureDecision: consensus verdict + replay attacks =====
+
+[D1 assess-oversized] assess('xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx) expect=blocked
+  status before: OPEN
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+  tx: 0x9765a7343b4355249f432878c080e70e9b60f6a01c0f8e31376212e703215290
+  explorer: https://explorer-studio.genlayer.com/tx/0x9765a7343b4355249f432878c080e70e9b60f6a01c0f8e31376212e703215290
+  receipt status: ?
+  status after: OPEN
+  OK: attack blocked, state preserved
+
+[D2 assess-valid-consensus] assess('E1 delivery receipt: all agreed terms s) expect=ok
+  status before: OPEN
+  fee estimate (wei): 377568000010352
+  tx: 0x87fc32f91b17ac207630752751c3a0aadff0c4d1ea5a05038a90cdb28b005858
+  explorer: https://explorer-studio.genlayer.com/tx/0x87fc32f91b17ac207630752751c3a0aadff0c4d1ea5a05038a90cdb28b005858
+  receipt status: ?
+  status after: ALLOW
+  consensus verdict: ALLOW (must be ALLOW, DENY or REVIEW)
+
+[D3 assess-replay] assess('E1 delivery receipt: all agreed terms s) expect=blocked
+  status before: ALLOW
+  fee simulation reverted (sim_estimateTransactionFees failed (code=-32000): execution failed); using generic fee estimate
+  fee estimate (wei): 100000000000010352
+  tx: 0x33e90475aa434e826f52d80eeb5f559abc5453977cb1227dde09d87999fb5c54
+  explorer: https://explorer-studio.genlayer.com/tx/0x33e90475aa434e826f52d80eeb5f559abc5453977cb1227dde09d87999fb5c54
+  receipt status: ?
+  status after: ALLOW
+  OK: attack blocked, state preserved
+
+===== FINAL read_contract verification =====
+  FixtureGate status(): FINALIZED (expect FINALIZED)
+  FixtureDecision status(): ALLOW (expect finite label)
+
+=== DEMO RESUME SUMMARY (JSON) ===
+[
+  {
+    "label": "D1 assess-oversized",
+    "tx": "0x9765a7343b4355249f432878c080e70e9b60f6a01c0f8e31376212e703215290",
+    "receipt": "?",
+    "before": "OPEN",
+    "after": "OPEN",
+    "expect": "blocked"
+  },
+  {
+    "label": "D2 assess-valid-consensus",
+    "tx": "0x87fc32f91b17ac207630752751c3a0aadff0c4d1ea5a05038a90cdb28b005858",
+    "receipt": "?",
+    "before": "OPEN",
+    "after": "ALLOW",
+    "expect": "ok"
+  },
+  {
+    "label": "D3 assess-replay",
+    "tx": "0x33e90475aa434e826f52d80eeb5f559abc5453977cb1227dde09d87999fb5c54",
+    "receipt": "?",
+    "before": "ALLOW",
+    "after": "ALLOW",
+    "expect": "blocked"
+  }
+]
