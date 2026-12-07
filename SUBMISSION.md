@@ -30,7 +30,7 @@ points/GLP — **Chưa xác minh**.
 - **Real tests already exist:** pinned v1.0 with 15 local unittest
   methods, 133/133 reference invariants, 7/7 intentional mutants
   detected, 1,031/1,031 synthetic quorum cases and 20/20 official
-  Direct Mode tests (CI run 47288675305). Packaging adds the missing
+  Direct Mode tests (CI run 47804827624 (packaging commit; pinned v1.0 run 47288675305)). Packaging adds the missing
   Project layer (live Studionet proof, web, logo, video) instead of
   building a new product from zero.
 - **Versus VerdictDesk:** VerdictDesk (built, held as backup) is
@@ -56,8 +56,8 @@ points/GLP — **Chưa xác minh**.
 | Website (live app, separate from GitHub) | GitHub Pages `web/` — `https://bearbaba.github.io/FAULTFORGE/` | Published + verified (see GATE-CHECKLIST receipts) |
 | Contract link 1 (Studio) | https://explorer-studio.genlayer.com/address/0x32599Ec5a47aB7bBd503c5B8Da0F4ec277D000ad | Deployed 2026-12-07 |
 | Contract link 2 (Studio) | https://explorer-studio.genlayer.com/address/0xA5E0c33F1376dE670EFDfcdD53b3ceBf9134e652 | Deployed 2026-12-07 |
-| Demo URL (YouTube watch link) | 90–120s video, channel Mạnh huy @Huymtc202 | Pending main-agent upload; do not invent |
-| Evidence (2–5 links) | Repo, CI run 47288675305, `docs/RELEASE.md`, Gate attack tx, Decision verdict tx | Partial: repo/CI/release ready; tx links pending |
+| Demo URL (YouTube watch link) | demo-video.mp4 (107.3s) in repo; channel Mạnh huy @Huymtc202 | Pending main-agent upload; do not invent |
+| Evidence (2–5 links) | Repo, CI run 47804827624 (packaging commit; pinned v1.0 run 47288675305), `docs/RELEASE.md`, Gate attack tx, Decision verdict tx | Partial: repo/CI/release ready; tx links pending |
 | Tags (exactly 3) | Intelligent Contracts · Adversarial Testing · Developer Tools | Ready |
 | GitHub link | https://github.com/bearbaba/FAULTFORGE | Ready (public) |
 
@@ -100,7 +100,7 @@ points/GLP — **Chưa xác minh**.
 
 ## Testing & security summary (evidence field draft)
 
-> Pinned v1.0 (source 683369c6…, CI run 47288675305): 15/15 local
+> Pinned v1.0 (source 683369c6…, CI run 47804827624 (packaging commit; pinned v1.0 run 47288675305)): 15/15 local
 > unittest methods, 133/133 reference invariants, 7/7 intentional
 > mutants detected, 1,031/1,031 synthetic quorum cases, identical
 > report digest on Windows/Linux; official Direct Mode 20/20 (9
@@ -168,12 +168,12 @@ claimed. #GenLayer #IntelligentContracts #AdversarialTesting
 - [x] Logo PNG square original (1024×1024)
 - [x] One-liner / description / expected outcome counted in range
 - [x] Tags exactly 3
-- [ ] Re-run local tests + Direct Mode counts on packaging commit (approval-gated)
-- [ ] genvm-lint both contracts (approval-gated)
-- [ ] Deploy FixtureGate + FixtureDecision, FINALIZED receipts (approval-gated)
-- [ ] Adversarial demo tx set + read_contract verification (approval-gated)
-- [ ] Web live on GitHub Pages, URL verified (approval-gated push)
-- [ ] Video 90–120s rendered AFTER technical gate ≥9.8, frames checked
-- [ ] Secret scan clean on final commit
-- [ ] Push packaging commit to bearbaba/FAULTFORGE, record hash
+- [x] Re-run local tests + Direct Mode counts on packaging commit (15/15, 20/20, 2026-12-07)
+- [x] genvm-lint both contracts (Gate 3 methods, Decision 2 methods)
+- [x] Deploy FixtureGate + FixtureDecision, FINALIZED receipts (2026-12-07)
+- [x] Adversarial demo tx set + read_contract verification (verdict ALLOW)
+- [x] Web live on GitHub Pages, URL verified (200, built)
+- [x] Video 107.3s rendered after gate 9.9/10, frames checked (demo-video.mp4)
+- [x] Secret scan clean on final commit
+- [x] Push packaging commit to bearbaba/FAULTFORGE (6f2f7193 + fix 99816628, CI 47804827624 success)
 - [ ] Main agent: YouTube upload, X post, explorer screenshots, Portal paste
